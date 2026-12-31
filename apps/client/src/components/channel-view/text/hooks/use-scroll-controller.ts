@@ -135,7 +135,17 @@ const useScrollController = ({
 
     if (!container || !hasMessages) return;
 
+    // content-visibility can resize the list by a fraction of a pixel during a drag
+    // without moving the bottom of the scroll range
+    let lastMaxScrollTop = container.scrollHeight - container.clientHeight;
+
     const observer = new ResizeObserver(() => {
+      const maxScrollTop = container.scrollHeight - container.clientHeight;
+
+      if (maxScrollTop === lastMaxScrollTop) return;
+
+      lastMaxScrollTop = maxScrollTop;
+
       if (!shouldStickToBottom.current) return;
 
       scrollToBottom();
